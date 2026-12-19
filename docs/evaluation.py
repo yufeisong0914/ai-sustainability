@@ -7,10 +7,11 @@ Token-based estimation of LLM inference energy, electricity, and cooling water u
 using precomputed per-token energy coefficient intervals (alpha ranges).
 
 Workflow:
-1) Load alpha ranges (Wh/token) derived from Table 4 (mean ± std) and stored externally.
+1) Load IT-only alpha ranges (Wh/token) derived from Table 4 (mean ± std), with the
+   PUE embedded in Table 4 already divided out (see table4_alpha_model.py).
 2) Given a user-specified workload (total token count), scale alpha to obtain IT energy.
-3) Apply location-specific PUE and WUE to estimate data center electricity and
-   direct on-site cooling water consumption.
+3) Multiply IT energy by the location's PUE to get data center electricity, and by
+   its WUE (L per kWh of IT energy) to get direct on-site cooling water.
 
 Notes:
 - Users specify ONLY the workload size (total_tokens).
@@ -106,7 +107,7 @@ def estimate_it_energy_interval(
 # 4) Location-specific scaling parameters
 # =====================================================================
 # PUE: Power Usage Effectiveness (dimensionless)
-# WUE: Water Usage Effectiveness (L/kWh, direct on-site cooling water)
+# WUE: Water Usage Effectiveness (L per kWh of IT energy, direct on-site cooling water)
 # Loaded from: config/location_params.csv
 # To add or update a location, edit that CSV file — no code change needed.
 
@@ -125,7 +126,7 @@ LOCATION_PARAMS: Dict[str, Dict[str, float]] = _load_location_params(_LOCATION_C
 
 
 # =====================================================================
-# 5) End-to-end footprint estimation (IT → electricity → water)
+# 5) End-to-end footprint estimation (IT → electricity, IT → water)
 # =====================================================================
 
 def estimate_footprint_interval(
@@ -175,11 +176,11 @@ def estimate_footprint_interval(
         hi=(energy_it.hi  / 1000.0) * pue,
     )
 
-    # Direct on-site cooling water (L)
+    # Direct on-site cooling water (L): WUE is defined per kWh of IT energy
     water_onsite = Interval(
-        lo=electricity_dc.lo  * wue,
-        mid=electricity_dc.mid * wue,
-        hi=electricity_dc.hi  * wue,
+        lo=(energy_it.lo  / 1000.0) * wue,
+        mid=(energy_it.mid / 1000.0) * wue,
+        hi=(energy_it.hi  / 1000.0) * wue,
     )
 
     return {

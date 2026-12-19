@@ -1,134 +1,134 @@
 {
   "gpt-4.1": {
-    "alpha_min_wh_per_token": 0.001323,
-    "alpha_max_wh_per_token": 0.001838,
-    "alpha_mid_wh_per_token": 0.0015804999999999999,
+    "alpha_min_wh_per_token": 0.00118125,
+    "alpha_max_wh_per_token": 0.0016410714285714286,
+    "alpha_mid_wh_per_token": 0.0014111607142857142,
     "anchor_used": "1k_in_1k_out"
   },
   "gpt-4.1-mini": {
-    "alpha_min_wh_per_token": 0.000667,
-    "alpha_max_wh_per_token": 0.000878,
-    "alpha_mid_wh_per_token": 0.0007725,
+    "alpha_min_wh_per_token": 0.0005955357142857142,
+    "alpha_max_wh_per_token": 0.0007839285714285713,
+    "alpha_mid_wh_per_token": 0.0006897321428571428,
     "anchor_used": "1k_in_1k_out"
   },
   "gpt-4.1-nano": {
-    "alpha_min_wh_per_token": 0.00023349999999999998,
-    "alpha_max_wh_per_token": 0.00034149999999999995,
-    "alpha_mid_wh_per_token": 0.0002875,
+    "alpha_min_wh_per_token": 0.00020848214285714285,
+    "alpha_max_wh_per_token": 0.00030491071428571427,
+    "alpha_mid_wh_per_token": 0.00025669642857142856,
     "anchor_used": "1k_in_1k_out"
   },
   "o4-mini-high": {
-    "alpha_min_wh_per_token": 0.0026014999999999996,
-    "alpha_max_wh_per_token": 0.0047785,
-    "alpha_mid_wh_per_token": 0.0036899999999999997,
+    "alpha_min_wh_per_token": 0.002322767857142857,
+    "alpha_max_wh_per_token": 0.004266517857142857,
+    "alpha_mid_wh_per_token": 0.003294642857142857,
     "anchor_used": "1k_in_1k_out"
   },
   "o3": {
-    "alpha_min_wh_per_token": 0.0015229999999999996,
-    "alpha_max_wh_per_token": 0.00363,
-    "alpha_mid_wh_per_token": 0.0025765,
+    "alpha_min_wh_per_token": 0.0013598214285714283,
+    "alpha_max_wh_per_token": 0.0032410714285714282,
+    "alpha_mid_wh_per_token": 0.002300446428571428,
     "anchor_used": "1k_in_1k_out"
   },
   "o3-mini-high": {
-    "alpha_min_wh_per_token": 0.0027675,
-    "alpha_max_wh_per_token": 0.0040975000000000004,
-    "alpha_mid_wh_per_token": 0.0034325000000000002,
+    "alpha_min_wh_per_token": 0.002470982142857143,
+    "alpha_max_wh_per_token": 0.003658482142857143,
+    "alpha_mid_wh_per_token": 0.003064732142857143,
     "anchor_used": "1k_in_1k_out"
   },
   "o3-mini": {
-    "alpha_min_wh_per_token": 0.001093,
-    "alpha_max_wh_per_token": 0.00133,
-    "alpha_mid_wh_per_token": 0.0012115,
+    "alpha_min_wh_per_token": 0.000975892857142857,
+    "alpha_max_wh_per_token": 0.0011875,
+    "alpha_mid_wh_per_token": 0.0010816964285714284,
     "anchor_used": "1k_in_1k_out"
   },
   "o1": {
-    "alpha_min_wh_per_token": 0.0017749999999999999,
-    "alpha_max_wh_per_token": 0.0022719999999999997,
-    "alpha_mid_wh_per_token": 0.0020234999999999997,
+    "alpha_min_wh_per_token": 0.0015848214285714283,
+    "alpha_max_wh_per_token": 0.002028571428571428,
+    "alpha_mid_wh_per_token": 0.0018066964285714283,
     "anchor_used": "1k_in_1k_out"
   },
   "o1-mini": {
-    "alpha_min_wh_per_token": 0.000571,
-    "alpha_max_wh_per_token": 0.000976,
-    "alpha_mid_wh_per_token": 0.0007735,
+    "alpha_min_wh_per_token": 0.0005098214285714284,
+    "alpha_max_wh_per_token": 0.0008714285714285713,
+    "alpha_mid_wh_per_token": 0.0006906249999999998,
     "anchor_used": "1k_in_1k_out"
   },
   "claude-3.7-sonnet": {
-    "alpha_min_wh_per_token": 0.0013939999999999998,
-    "alpha_max_wh_per_token": 0.001595,
-    "alpha_mid_wh_per_token": 0.0014945,
+    "alpha_min_wh_per_token": 0.0012228070175438596,
+    "alpha_max_wh_per_token": 0.001399122807017544,
+    "alpha_mid_wh_per_token": 0.001310964912280702,
     "anchor_used": "1k_in_1k_out"
   },
   "claude-3.5-sonnet": {
-    "alpha_min_wh_per_token": 0.0016909999999999998,
-    "alpha_max_wh_per_token": 0.0019470000000000002,
-    "alpha_mid_wh_per_token": 0.0018189999999999999,
+    "alpha_min_wh_per_token": 0.0014833333333333337,
+    "alpha_max_wh_per_token": 0.0017078947368421055,
+    "alpha_mid_wh_per_token": 0.0015956140350877196,
     "anchor_used": "1k_in_1k_out"
   },
   "claude-3.5-haiku": {
-    "alpha_min_wh_per_token": 0.0020905,
-    "alpha_max_wh_per_token": 0.0023735,
-    "alpha_mid_wh_per_token": 0.002232,
+    "alpha_min_wh_per_token": 0.0018337719298245616,
+    "alpha_max_wh_per_token": 0.0020820175438596494,
+    "alpha_mid_wh_per_token": 0.0019578947368421055,
     "anchor_used": "1k_in_1k_out"
   },
   "llama-3-8b": {
-    "alpha_min_wh_per_token": 0.0001825,
-    "alpha_max_wh_per_token": 0.0001875,
-    "alpha_mid_wh_per_token": 0.000185,
+    "alpha_min_wh_per_token": 0.00016008771929824561,
+    "alpha_max_wh_per_token": 0.00016447368421052634,
+    "alpha_mid_wh_per_token": 0.000162280701754386,
     "anchor_used": "1k_in_1k_out"
   },
   "llama-3.70b": {
-    "alpha_min_wh_per_token": 0.0013885,
-    "alpha_max_wh_per_token": 0.0014824999999999999,
-    "alpha_mid_wh_per_token": 0.0014355,
+    "alpha_min_wh_per_token": 0.001217982456140351,
+    "alpha_max_wh_per_token": 0.0013004385964912283,
+    "alpha_mid_wh_per_token": 0.0012592105263157898,
     "anchor_used": "1k_in_1k_out"
   },
   "llama-3.1-8b": {
-    "alpha_min_wh_per_token": 7.849999999999998e-05,
-    "alpha_max_wh_per_token": 9.35e-05,
-    "alpha_mid_wh_per_token": 8.599999999999999e-05,
+    "alpha_min_wh_per_token": 6.885964912280702e-05,
+    "alpha_max_wh_per_token": 8.201754385964913e-05,
+    "alpha_mid_wh_per_token": 7.543859649122807e-05,
     "anchor_used": "1k_in_1k_out"
   },
   "llama-3.1-70b": {
-    "alpha_min_wh_per_token": 0.002236,
-    "alpha_max_wh_per_token": 0.0022890000000000002,
-    "alpha_mid_wh_per_token": 0.0022625,
+    "alpha_min_wh_per_token": 0.00196140350877193,
+    "alpha_max_wh_per_token": 0.002007894736842105,
+    "alpha_mid_wh_per_token": 0.001984649122807018,
     "anchor_used": "1k_in_1k_out"
   },
   "llama-3.1-405b": {
-    "alpha_min_wh_per_token": 0.0043285,
-    "alpha_max_wh_per_token": 0.0047135,
-    "alpha_mid_wh_per_token": 0.004521,
+    "alpha_min_wh_per_token": 0.003796929824561404,
+    "alpha_max_wh_per_token": 0.004134649122807018,
+    "alpha_mid_wh_per_token": 0.003965789473684211,
     "anchor_used": "1k_in_1k_out"
   },
   "llama-3.2-1b": {
-    "alpha_min_wh_per_token": 0.0001585,
-    "alpha_max_wh_per_token": 0.00018350000000000002,
-    "alpha_mid_wh_per_token": 0.000171,
+    "alpha_min_wh_per_token": 0.00013903508771929827,
+    "alpha_max_wh_per_token": 0.00016096491228070176,
+    "alpha_mid_wh_per_token": 0.00015000000000000001,
     "anchor_used": "1k_in_1k_out"
   },
   "llama-3.2-3b": {
-    "alpha_min_wh_per_token": 0.00023099999999999998,
-    "alpha_max_wh_per_token": 0.000248,
-    "alpha_mid_wh_per_token": 0.0002395,
+    "alpha_min_wh_per_token": 0.00020263157894736844,
+    "alpha_max_wh_per_token": 0.00021754385964912283,
+    "alpha_mid_wh_per_token": 0.00021008771929824564,
     "anchor_used": "1k_in_1k_out"
   },
   "llama-3.2-vision-11b": {
-    "alpha_min_wh_per_token": 8.549999999999999e-05,
-    "alpha_max_wh_per_token": 0.0001565,
-    "alpha_mid_wh_per_token": 0.000121,
+    "alpha_min_wh_per_token": 7.500000000000001e-05,
+    "alpha_max_wh_per_token": 0.00013728070175438598,
+    "alpha_mid_wh_per_token": 0.00010614035087719299,
     "anchor_used": "1k_in_1k_out"
   },
   "llama-3.2-vision-90b": {
-    "alpha_min_wh_per_token": 0.0020429999999999997,
-    "alpha_max_wh_per_token": 0.002491,
-    "alpha_mid_wh_per_token": 0.002267,
+    "alpha_min_wh_per_token": 0.001792105263157895,
+    "alpha_max_wh_per_token": 0.002185087719298246,
+    "alpha_mid_wh_per_token": 0.0019885964912280704,
     "anchor_used": "1k_in_1k_out"
   },
   "llama-3.3-70b": {
-    "alpha_min_wh_per_token": 0.00034050000000000004,
-    "alpha_max_wh_per_token": 0.0004195,
-    "alpha_mid_wh_per_token": 0.00038,
+    "alpha_min_wh_per_token": 0.00029868421052631585,
+    "alpha_max_wh_per_token": 0.0003679824561403509,
+    "alpha_mid_wh_per_token": 0.0003333333333333334,
     "anchor_used": "1k_in_1k_out"
   }
 }

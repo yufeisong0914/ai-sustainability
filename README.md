@@ -98,12 +98,18 @@ derived **once** by running `table4_alpha_model.py`, which reads calibration
 measurements from Table 4 of the source paper:
 
 ```
-Energy_IT_Wh ∈ [E_min, E_max]   (from Table 4, measured at a known token count)
+E_Table4_Wh ∈ [E_min, E_max]   (from Table 4, at a known token count; includes PUE)
 
-α_min = E_min / (input_tokens + output_tokens)
-α_max = E_max / (input_tokens + output_tokens)
+α_min = E_min / PUE_source / (input_tokens + output_tokens)
+α_max = E_max / PUE_source / (input_tokens + output_tokens)
 α_mid = (α_min + α_max) / 2
 ```
+
+Table 4 values ([Jegham et al., arXiv:2505.09598](https://arxiv.org/abs/2505.09598))
+already include datacenter overhead, because the paper's Eq. 1 multiplies by the
+host's PUE. Dividing by that PUE (`source_pue`, from the paper's Table 1: Azure
+1.12 for OpenAI models, AWS 1.14 for Claude and LLaMA) recovers IT-only energy, so
+PUE is not counted twice in Step 3.
 
 Each model has multiple **calibration anchors** (e.g. `100in_300out`,
 `1k_in_1k_out`, `10k_in_1.5k_out`). An anchor is the specific token
@@ -140,14 +146,14 @@ equipment; real datacenters are always > 1.0.
 
 ### Step 4 — On-site cooling water consumption
 
-Datacenter electricity is multiplied by **WUE** (Water Usage Effectiveness) to
+IT energy is multiplied by **WUE** (Water Usage Effectiveness) to
 estimate direct on-site water evaporated for cooling:
 
 ```
-Water (L) = E_DC_kWh × WUE
+Water (L) = E_IT_kWh × WUE
 ```
 
-WUE is measured in litres per kWh of IT load. It varies significantly by
+WUE is measured in litres per kWh of IT load, so PUE does not enter this step. It varies significantly by
 location based on climate and cooling strategy (e.g. air cooling vs. evaporative
 cooling towers).
 
@@ -179,7 +185,7 @@ efficiency parameters.
 |------------|----------------------------------------------------------|
 | `location` | Location key shown in the dashboard dropdown             |
 | `pue`      | Power Usage Effectiveness (dimensionless, always ≥ 1.0)  |
-| `wue`      | Water Usage Effectiveness (L/kWh, on-site direct water)  |
+| `wue`      | Water Usage Effectiveness (L per kWh of IT energy, on-site direct water) |
 | `notes`    | Free-text source or description (not used in calculation)|
 
 **Source:** Microsoft Datacenter Sustainability Report (2023–2024).
@@ -199,9 +205,10 @@ energy estimates in the dashboard.
 | `anchor`          | Calibration configuration label (e.g. `1k_in_1k_out`)             |
 | `input_tokens`    | Number of input tokens used in the measurement                     |
 | `output_tokens`   | Number of output tokens used in the measurement                    |
-| `energy_min_wh`   | Lower bound of measured IT energy (Wh) — source mean − std        |
-| `energy_mid_wh`   | Mid-point of measured IT energy (Wh) — source mean                |
-| `energy_max_wh`   | Upper bound of measured IT energy (Wh) — source mean + std        |
+| `energy_min_wh`   | Lower bound of published energy, PUE included (Wh) — source mean − std |
+| `energy_mid_wh`   | Published energy, PUE included (Wh) — source mean |
+| `energy_max_wh`   | Upper bound of published energy, PUE included (Wh) — source mean + std |
+| `source_pue`      | PUE the source already applied (use `1.0` if the figure is IT-only) |
 
 To add a new model, append rows for each anchor you have measurements for, then
 re-run `table4_alpha_model.py` to regenerate the alpha JSON files.
@@ -231,7 +238,8 @@ To add a new model or update energy measurements:
 
 1. Edit `config/table4_ranges.csv` — add or modify rows for the model, one row
    per calibration anchor, with `energy_min_wh`, `energy_mid_wh`, and
-   `energy_max_wh` from the source paper (typically reported as mean ± std).
+   `energy_max_wh` from the source paper (typically reported as mean ± std), and
+   `source_pue` set to the PUE already included in those figures.
 2. Re-run the derivation script:
    ```bash
    python3 table4_alpha_model.py
@@ -258,9 +266,15 @@ streamlit run app.py
   and hardware state.
 - **PUE/WUE are averages:** Location parameters are annual averages and do not
   capture seasonal variation or time-of-day effects.
-- **Google baseline is a 2009 figure:** The 0.3 Wh/query estimate pre-dates
-  modern AI-enhanced search features and should be treated as a lower bound for
-  contemporary plain search.
+- **Google baseline is a 2009 figure of unclear scope:** The 0.3 Wh/query
+  (0.0003 kWh) figure comes from
+  [Google's official blog](https://googleblog.blogspot.com/2009/01/powering-google-search.html).
+  It includes work done before the search, such as building the index, but Google
+  did not say whether it includes datacenter overhead. The dashboard treats it as IT
+  energy. If it already includes overhead, baseline electricity and water are
+  overstated by the PUE factor (12–30% for the configured locations). It predates
+  both later efficiency gains and AI-enhanced search, so it may not represent a
+  search today.
 - **On-site water only:** WUE captures direct evaporative cooling at the
   datacenter. Embodied water (manufacturing, construction) and indirect water
   (power generation cooling) are excluded.

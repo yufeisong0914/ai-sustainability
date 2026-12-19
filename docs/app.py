@@ -36,7 +36,9 @@ st.set_page_config(page_title="LLM Footprint Comparator", layout="wide")
 st.title("🌍 LLM Footprint Comparator Dashboard")
 st.caption(
     f"Google baseline: {GOOGLE_LABEL} = {GOOGLE_WH_PER_QUERY} Wh/query "
-    f"({GOOGLE_SOURCE}, {GOOGLE_YEAR})"
+    f"({GOOGLE_SOURCE}, {GOOGLE_YEAR}). This is a dated figure, and Google did not say "
+    "whether it includes data center overhead. It is treated here as IT energy, so baseline "
+    "electricity and water may be overstated by up to the location's PUE factor."
 )
 
 models    = sorted(ALPHA_TABLE.keys())
@@ -51,7 +53,8 @@ def interval_from_wh(wh: Interval, location: str):
     pue = LOCATION_PARAMS[location]["pue"]
     wue = LOCATION_PARAMS[location]["wue"]
     elec  = Interval(lo=(wh.lo/1000)*pue,  mid=(wh.mid/1000)*pue,  hi=(wh.hi/1000)*pue)
-    water = Interval(lo=elec.lo*wue,        mid=elec.mid*wue,        hi=elec.hi*wue)
+    # WUE is defined per kWh of IT energy, so PUE does not enter here
+    water = Interval(lo=(wh.lo/1000)*wue,  mid=(wh.mid/1000)*wue,  hi=(wh.hi/1000)*wue)
     return elec, water
 
 def compute_single(model, anchor, location, in_tok, out_tok):
@@ -810,8 +813,15 @@ with tab_manual:
 # ──────────────────────────────────────────────────────────────────────────────
 with tab_csv:
     st.markdown("""
-Each row = one query. Must include **`prompt`** and tool token columns. Tool token columns must be named **`ToolName_in`** and **`ToolName_out`**
-(e.g. `Consensus_in`, `Consensus_out`). 
+Each row = one query. Include a **`prompt`** column, plus three columns per scenario, numbered from 1 without gaps:
+
+- **`scenario_N_name`**: display name (e.g. `Consensus`)
+- **`scenario_N_in`**: input token count
+- **`scenario_N_out`**: output token count
+
+Example header: `ID,prompt,scenario_1_name,scenario_1_in,scenario_1_out,scenario_2_name,scenario_2_in,scenario_2_out`
+
+Files in the older `ToolName_in` / `ToolName_out` format still work.
 """)
 
     # ── Single file upload ────────────────────────────────────────────────────

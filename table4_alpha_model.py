@@ -4,11 +4,12 @@
 """
 Derive per-token energy coefficient ranges (alpha_min, alpha_max) from Table 4 ranges.
 
-Table 4 typically reports IT energy ranges under different inference engines / settings.
-We preserve uncertainty by converting:
-    Energy_IT_Wh ∈ [E_min, E_max]
+Table 4 (Jegham et al., arXiv:2505.09598) reports data center energy: Eq. 1 already
+multiplies by the PUE of the model's host (Table 1). We divide that PUE back out so
+alpha is IT-only, and preserve uncertainty by converting:
+    Energy_Table4_Wh ∈ [E_min, E_max]
 to
-    alpha_Wh_per_token ∈ [E_min/(in+out), E_max/(in+out)]
+    alpha_IT_Wh_per_token ∈ [E_min/PUE_source/(in+out), E_max/PUE_source/(in+out)]
 
 Outputs:
 - alpha_ranges.json
@@ -27,15 +28,16 @@ from typing import Dict, Tuple, Optional
 # ---------------------------------------------------------------------
 # Table 4 ranges — loaded from config/table4_ranges.csv
 # Columns: model, anchor, input_tokens, output_tokens,
-#          energy_min_wh, energy_mid_wh, energy_max_wh
+#          energy_min_wh, energy_mid_wh, energy_max_wh (as published, PUE included),
+#          source_pue (host PUE the paper applied: Azure 1.12, AWS 1.14)
 #
 # To add a new model or update measurements, edit that CSV file.
 # Run this script afterwards to regenerate the alpha JSON files.
 # ---------------------------------------------------------------------
 
-def _load_table4_ranges(csv_path: str) -> Dict[str, Dict[str, Tuple[int, int, float, float]]]:
+def _load_table4_ranges(csv_path: str) -> Dict[str, Dict[str, Tuple[int, int, float, float, float]]]:
     """Load Table 4 energy ranges from CSV into the nested dict format expected downstream."""
-    ranges: Dict[str, Dict[str, Tuple[int, int, float, float]]] = {}
+    ranges: Dict[str, Dict[str, Tuple[int, int, float, float, float]]] = {}
     with open(csv_path, newline="", encoding="utf-8") as f:
         for row in csv.DictReader(f):
             model  = row["model"]
@@ -45,12 +47,13 @@ def _load_table4_ranges(csv_path: str) -> Dict[str, Dict[str, Tuple[int, int, fl
                 int(row["output_tokens"]),
                 float(row["energy_min_wh"]),
                 float(row["energy_max_wh"]),
+                float(row["source_pue"]),
             )
             ranges.setdefault(model, {})[anchor] = entry
     return ranges
 
 _TABLE4_CSV = os.path.join(os.path.dirname(__file__), "config", "table4_ranges.csv")
-TABLE4_RANGES: Dict[str, Dict[str, Tuple[int, int, float, float]]] = _load_table4_ranges(_TABLE4_CSV)
+TABLE4_RANGES: Dict[str, Dict[str, Tuple[int, int, float, float, float]]] = _load_table4_ranges(_TABLE4_CSV)
 
 @dataclass(frozen=True)
 class AlphaRange:
@@ -61,6 +64,7 @@ class AlphaRange:
     total_tokens: int
     energy_min_wh: float
     energy_max_wh: float
+    source_pue: float
     alpha_min_wh_per_token: float
     alpha_max_wh_per_token: float
     alpha_mid_wh_per_token: float  # midpoint (optional convenience)
@@ -72,7 +76,7 @@ def derive_alpha_range(model: str, anchor: str) -> AlphaRange:
     if anchor not in TABLE4_RANGES[model]:
         raise ValueError(f"Anchor '{anchor}' not found for model '{model}'.")
 
-    in_tok, out_tok, e_min, e_max = TABLE4_RANGES[model][anchor]
+    in_tok, out_tok, e_min, e_max, source_pue = TABLE4_RANGES[model][anchor]
 
     if in_tok < 0 or out_tok < 0:
         raise ValueError("Token counts must be non-negative.")
@@ -84,8 +88,12 @@ def derive_alpha_range(model: str, anchor: str) -> AlphaRange:
     if e_min > e_max:
         raise ValueError(f"Energy min > max for {model}/{anchor}: {e_min} > {e_max}")
 
-    a_min = e_min / total
-    a_max = e_max / total
+    if source_pue < 1:
+        raise ValueError(f"source_pue must be >= 1.0 for {model}/{anchor}: {source_pue}")
+
+    # Remove the PUE embedded in Table 4 so alpha covers IT energy only
+    a_min = e_min / source_pue / total
+    a_max = e_max / source_pue / total
     a_mid = 0.5 * (a_min + a_max)
 
     return AlphaRange(
@@ -96,6 +104,7 @@ def derive_alpha_range(model: str, anchor: str) -> AlphaRange:
         total_tokens=total,
         energy_min_wh=e_min,
         energy_max_wh=e_max,
+        source_pue=source_pue,
         alpha_min_wh_per_token=a_min,
         alpha_max_wh_per_token=a_max,
         alpha_mid_wh_per_token=a_mid,
